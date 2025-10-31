@@ -28,8 +28,8 @@ PriceTracker - Система мониторинга цен
     Контейнеризация: Docker + Docker Compose
 
 📁 Структура проекта
-text
 
+```text
 pricetracker/
 ├── django_app/                 # Основное Django приложение
 │   ├── tracker/               # Приложение для отслеживания цен
@@ -44,34 +44,40 @@ pricetracker/
 │   └── main.py               # API для парсинга цен
 ├── docker-compose.yml         # Конфигурация Docker
 └── requirements.txt           # Зависимости Python
+```
 
 ⚡ Быстрый старт
 1. Клонирование и настройка
 bash
 
 # Клонируйте проект
+```
 git clone <repository-url>
 cd pricetracker
+```
 
 # Создайте виртуальное окружение
+```
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# venv\Scripts\activate  # Windows
+source venv/bin/activate 
+```
 
 # Установите зависимости
+```
 pip install -r requirements.txt
+```
 
 2. Запуск инфраструктуры
-bash
-
+```
 # Запустите PostgreSQL и Redis
 docker-compose up -d
 
 # Проверьте что контейнеры запущены
 docker ps
+```
 
 3. Настройка Django
-bash
+```
 
 # Перейдите в папку Django приложения
 cd django_app
@@ -84,22 +90,23 @@ python manage.py createsuperuser
 
 # Запустите сервер разработки
 python manage.py runserver
+```
 
 4. Запуск Celery workers
-bash
-
+```
 # В отдельном терминале - Celery Worker
 celery -A django_app worker --loglevel=info
 
 # В другом терминале - Celery Beat (периодические задачи)
 celery -A django_app beat --loglevel=info
+```
 
 5. Запуск FastAPI сервиса
-bash
-
+```
 # В отдельном терминале
 cd parsing_service
 uvicorn main:app --reload --port 8001
+```
 
 🌐 Доступ к сервисам
 
@@ -161,7 +168,7 @@ FastAPI Service (/parse)
 
 🎯 Использование
 1. Добавление товара для отслеживания
-python
+```
 
 # Через Django Admin или API
 {
@@ -169,17 +176,18 @@ python
     "target_price": 1000.00,
     "user": 1
 }
+```
 
 2. Парсинг цен вручную
-bash
-
+```
 # Запуск задачи парсинга
 python manage.py shell
 >>> from tracker.tasks import parse_all_active_products
 >>> parse_all_active_products.delay()
+```
 
 3. Настройка периодических задач
-
+```
 В django_app/celery.py настроена ежедневная проверка в 10:00:
 python
 
@@ -189,10 +197,11 @@ app.conf.beat_schedule = {
         'schedule': crontab(hour=10, minute=0),
     },
 }
+```
 
 ⚙️ Конфигурация
 Настройки Django (django_app/settings.py)
-python
+```
 
 # База данных
 DATABASES = {
@@ -227,3 +236,4 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+```
